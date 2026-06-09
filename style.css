@@ -1,0 +1,13 @@
+.error-message{
+color: red;
+font-size: 0.85rem;
+margin-top: 5px;
+}
+
+.success-border{
+border-color: green !important;
+}
+
+.error-border{
+border-color: red !important;
+}

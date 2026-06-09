@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Form Validator</title>
+
+    <!-- BOOTSTRAP LINK CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- CUSTOM CSS STYLE -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- CONTAINER -->
+    <section class="container mt-5">
+
+        <!-- FORM -->
+        <form action="#" method="POST" id="registerForm">
+
+            <!-- FULLNAME FIELD-->
+            <div class="mb-3">
+                <label for="fullname" class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="fullname" aria-describedby="emailHelp" name="fullname"
+                    placeholder="e.g. John Doe">
+                <div class="error-message" id="fullnameError"></div>
+            </div>
+
+            <!-- EMAIL FIELD-->
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" aria-describedby="emailHelp" name="email"
+                    placeholder="e.g. john@gmail.com">
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <!-- PASSWORD FIELD -->
+            <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password">
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <!-- CONFIRM PASSWORD FIELD -->
+            <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword">
+                <div class="error-message" id="confirmPasswordError"></div>
+            </div>
+
+            <!-- AGE FIELD -->
+            <div class="mb-3">
+                <label for="age" class="form-label">Age</label>
+                <input type="number" class="form-control" id="age" aria-describedby="emailHelp" name="age">
+                <div class="error-message" id="ageError"></div>
+            </div>
+
+            <!-- COURSE DROPDOWN -->
+            <div class="mb-3">
+                <label for="course" class="form-label">Course</label>
+                <select class="form-select" aria-label="Default select example" name="course" id="course">
+                    <option selected value="">Open this select menu</option>
+                    <option value="BSIT">BS Information Technology</option>
+                    <option value="BSCS">BS Computer Science</option>
+                    <option value="BSIS">BS Information Systems</option>
+                </select>
+                <div class="error-message" id="courseError"></div>
+            </div>
+
+            <!-- TERMS CHECKBOX -->
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="terms" name="terms">
+                <label class="form-check-label" for="terms">I agree to the terms and conditions</label>
+                <div class="error-message" id="termsError"></div>
+            </div>
+
+            <!-- SUBMIT and RESET-->
+            <button type="submit" class="btn btn-primary">Register</button>
+            <button type="reset" class="btn btn-outline-secondary">Reset</button>
+
+        </form>
+
+        <!-- FLASH MESSAGE -->
+        <div class="alert alert-success alert-dismissible fade show mt-4" role="alert" id="successMessage"
+            style="display: none;">
+            <strong>Registration Successful!</strong> All fields are valid.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+    </section>
+
+    <!-- JAVASCRIPT FUNCTIONALITY -->
+    <script>
+        // ============ GET "DOM" ELEMENTS ============
+        // store them first in const so that they don't accidentally get changed\
+
+        const form = document.getElementById('registerForm');
+
+        const fullnameInput = document.getElementById('fullname');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const ageInput = document.getElementById('age');
+        const courseInput = document.getElementById('course');
+        const termsInput = document.getElementById('terms');
+
+        // include the empty error divs
+        const fullnameError = document.getElementById('fullnameError');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const confirmPasswordError = document.getElementById('confirmPasswordError');
+        const ageError = document.getElementById('ageError');
+        const courseError = document.getElementById('courseError');
+        const termsError = document.getElementById('termsError');
+
+        // flash message
+        const successMessage = document.getElementById('successMessage');
+
+        // ============== REQUEST FUNCTIONS ==============
+        function validateFullname() {
+            let fullname = fullnameInput.value;
+
+            fullname = fullname.trim();
+
+            if (fullname === '') {
+                fullnameError.innerHTML = 'Full name is required';
+                fullnameInput.classList.add('error-border');
+                fullnameInput.classList.remove('success-border');
+
+                // always return false for allField validation later
+                return false;
+            }
+
+            if (fullname.length < 3) {
+                fullnameError.innerHTML = 'Full name must be at least 3 characters'
+                fullnameInput.classList.add('error-border');
+                fullnameInput.classList.remove('success-border');
+                return false;
+            }
+
+            // fallback function (if all conditions above not met, run this part)
+            fullnameError.innerHTML = '';
+            fullnameInput.classList.add('success-border');
+            fullnameInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validateEmail() {
+
+            let email = emailInput.value;
+
+            email = email.trim();
+
+            if (email === '') {
+                emailError.innerHTML = 'Email is required';
+                emailInput.classList.add('error-border');
+                emailInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (email.length < 3) {
+                emailError.innerHTML = 'Email must be at least 3 characters';
+                emailInput.classList.add('error-border');
+                emailInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (!email.includes('@')) {
+                emailError.innerHTML = 'Email must contain @';
+                emailInput.classList.add('error-border');
+                emailInput.classList.remove('success-border');
+                return false;
+            }
+
+            emailError.innerHTML = '';
+            emailInput.classList.add('success-border');
+            emailInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validatePassword() {
+            let password = passwordInput.value;
+
+            if (password === '') {
+                passwordError.innerHTML = 'Password is required';
+                passwordInput.classList.add('error-border');
+                passwordInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (password.length < 6) {
+                passwordError.innerHTML = 'Password must be at least 6 characters';
+                passwordInput.classList.add('error-border');
+                passwordInput.classList.remove('success-border');
+                return false;
+            }
+
+            passwordError.innerHTML = '';
+            passwordInput.classList.add('success-border');
+            passwordInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validateConfirmPassword() {
+            let password = passwordInput.value; //grab password input for comparison condition
+            let confirmPassword = confirmPasswordInput.value;
+
+            if (confirmPassword === '') {
+                confirmPasswordError.innerHTML = 'Confirm Password is required';
+                confirmPasswordInput.classList.add('error-border');
+                confirmPasswordInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                confirmPasswordError.innerHTML = 'Confirm Password does not match with Password';
+                confirmPasswordInput.classList.add('error-border');
+                confirmPasswordInput.classList.remove('success-border');
+                return false;
+            }
+
+            confirmPasswordError.innerHTML = '';
+            confirmPasswordInput.classList.add('success-border');
+            confirmPasswordInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validateAge() {
+            let age = parseInt(ageInput.value);
+
+            if (isNaN(age)) {
+                ageError.innerHTML = 'Age is required';
+                ageInput.classList.add('error-border');
+                ageInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (age < 18) {
+                ageError.innerHTML = 'You must be at least 18 years old';
+                ageInput.classList.add('error-border');
+                ageInput.classList.remove('success-border');
+                return false;
+            }
+
+            if (age > 100) {
+                ageError.innerHTML = 'Enter a valid Age number';
+                ageInput.classList.add('error-border');
+                ageInput.classList.remove('success-border');
+                return false;
+            }
+
+            ageError.innerHTML = '';
+            ageInput.classList.add('success-border');
+            ageInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validateCourse() {
+            let course = courseInput.value;
+
+            if (course === '') {
+                courseError.innerHTML = 'Course is required';
+                courseInput.classList.add('error-border');
+                courseInput.classList.remove('success-border');
+                return false;
+            }
+
+            courseError.innerHTML = '';
+            courseInput.classList.add('success-border');
+            courseInput.classList.remove('error-border');
+            return true;
+        }
+
+        function validateTerms() {
+            if (!termsInput.checked) {
+                termsError.innerHTML = 'You must accept the terms and conditions';
+                return false;
+            }
+
+            termsError.innerHTML = '';
+            return true;
+        }
+
+        // Validate all request forms
+        function validateAllFields() {
+            // Default value for last fallback
+            let isvalid = true;
+
+            if (validateFullname() === false) {
+                isvalid = false;
+            }
+
+            if (validateEmail() === false) {
+                isvalid = false;
+            }
+
+            if (validatePassword() === false) {
+                isvalid = false;
+            }
+
+            if (validateConfirmPassword() === false) {
+                isvalid = false;
+            }
+
+            if (validateAge() === false) {
+                isvalid = false;
+            }
+
+            if (validateCourse() === false) {
+                isvalid = false;
+            }
+
+            if (validateTerms() === false) {
+                isvalid = false;
+            }
+
+            return isvalid;
+        }
+
+        // ============= EVENT LISTENERS =============
+
+        // Real time validation using Event Listeners
+        fullnameInput.addEventListener('input', validateFullname);
+        emailInput.addEventListener('input', validateEmail);
+
+        // use callback function for more flexible expression
+        passwordInput.addEventListener('input', function() {
+            validatePassword();
+            validateConfirmPassword();
+        });
+        confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+        ageInput.addEventListener('input', validateAge);
+        courseInput.addEventListener('change', validateCourse);
+        termsInput.addEventListener('change', validateTerms);
+
+        // SUBMISSION
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent actual form submission. Only for demo
+
+            if (validateAllFields()) {
+                successMessage.style.display = 'block';
+
+                // If there is server, this is the correct submission
+                // this.submit();
+
+                // ============= OPTIONAL FEATURES =============
+
+                // 3 second flash message disappear
+                setTimeout(function() {
+                    successMessage.style.display = 'none';
+                }, 3000);
+
+                // =============== ============= =============== 
+
+            } else {
+                successMessage.style.display = 'none';
+                // scroll to first error
+                document.querySelector('.error-border').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }
+        });
+
+        // ============= OPTIONAL FEATURES =============
+
+        // Clear individual field border when user starts typing
+        function clearBorderOnFocus(element, errorElement){
+            element.addEventListener('focus', function(){
+                element.classList.remove('error-border');
+                element.classList.remove('success-border');
+                if(errorElement){
+                    errorElement.innerHTML = '';
+                }
+            });
+        }
+
+        clearBorderOnFocus(fullnameInput, fullnameError);
+        clearBorderOnFocus(emailInput, emailError);
+        clearBorderOnFocus(passwordInput, passwordError);
+        clearBorderOnFocus(confirmPasswordInput, confirmPasswordError);
+        clearBorderOnFocus(ageInput, ageError);
+
+        // =============== ============= =============== 
+    </script>
+
+    <!-- BOOTSTRAP SCRIPT CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+        integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js"
+        integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" crossorigin="anonymous">
+    </script>
+</body>
+
+</html>
